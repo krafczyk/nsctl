@@ -1,9 +1,26 @@
+"""Persistent namespace configuration models and storage helpers."""
+
 import os
 from pydantic import BaseModel, Field
 from typing import Literal, Annotated
 
 
-ns_config_base_path = "/tmp/nsctl"
+def get_ns_config_base_path() -> str:
+    """Return the persistent per-user directory used for namespace state.
+
+    The path honors ``XDG_STATE_HOME`` when set and otherwise uses
+    ``~/.local/state``. The function does not create the directory.
+
+    Returns:
+        The absolute or user-configured path to nsctl's state directory.
+    """
+    state_home = os.environ.get("XDG_STATE_HOME")
+    if not state_home:
+        state_home = os.path.join(os.path.expanduser("~"), ".local", "state")
+    return os.path.join(state_home, "nsctl")
+
+
+ns_config_base_path = get_ns_config_base_path()
 
 
 # Grouped Namespace information for serialization
@@ -68,7 +85,18 @@ class NSInfo(BaseModel):
 
 
 def load_namespace_config(ns_name: str) -> NSInfo:
-    """Load the namespace configuration from the file. If it can't, it will throw an exception"""
+    """Load and validate a namespace configuration from persistent state.
+
+    Args:
+        ns_name: Name of the managed namespace.
+
+    Returns:
+        The validated namespace configuration.
+
+    Raises:
+        FileNotFoundError: If the namespace configuration does not exist.
+        pydantic.ValidationError: If the stored JSON does not match ``NSInfo``.
+    """
     config_path = os.path.join(
         ns_config_base_path,
         ns_name,
@@ -82,6 +110,15 @@ def load_namespace_config(ns_name: str) -> NSInfo:
 
 
 def save_namespace_config(ns_name: str, config: NSInfo):
+    """Serialize a namespace configuration to its persistent state file.
+
+    Args:
+        ns_name: Name of the managed namespace.
+        config: Validated configuration to serialize.
+
+    Raises:
+        OSError: If the configuration file cannot be written.
+    """
     config_path = os.path.join(
         ns_config_base_path,
         ns_name,
