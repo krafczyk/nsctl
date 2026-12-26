@@ -1,3 +1,7 @@
+> Historical design proposal. See [nsctl target behavior](docs/target-behavior.md)
+> for the current agreed direction. The command examples below are historical
+> and are not an authoritative guide to the current CLI.
+
 # Purpose
 
 `nnsctl` is meant to set up network namespaces that are connected to the host network. Network traffic should be routed to the host network namespace, before arriving at the NIC and internet. applications launched within the namespace will only modify network settings of their specific namespace. Applications launched within should be able to specify the IP of the host network to interact with network applications such as X windows or another server which exists on the host. `nnsctl` will help launching VPNs as well so those VPNs can be isolated within the namespace. Once a VPN has been created, applications launched within the network namespace should both be able to interact with the internet through the VPN along with host servers like X.
